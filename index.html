@@ -526,20 +526,51 @@ function drawFace(ctx, w, h, P) {
   g.addColorStop(0, P.red ? 'rgba(130,20,15,.65)' : 'rgba(120,125,115,.35)'); g.addColorStop(1, 'transparent'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(P.cx + R(-6, 6), P.cy + R(-6, 6)); ctx.rotate(P.tilt + (P.flip ? Math.PI : 0)); ctx.scale(sc, sc);
   ctx.drawImage(sp, -SW / 2, -SH * .52); ctx.restore();
+  post(ctx, w, h, P);
+}
+function post(ctx, w, h, P) {
   if (P.red) { ctx.fillStyle = 'rgba(150,0,0,.28)'; ctx.fillRect(0, 0, w, h); }
   for (let i = 0; i < 300; i++) { ctx.fillStyle = `rgba(255,255,255,${R(0, .14)})`; ctx.fillRect(R(0, w), R(0, h), R(1, 60), R(1, 2)); }
   for (let i = 0; i < 5; i++) { const y = R(0, h), hh2 = R(6, 40); ctx.drawImage(ctx.canvas, 0, y, w, hh2, R(-30, 30), y, w, hh2); }
-  g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .75);
+  const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .75);
   g.addColorStop(0, 'transparent'); g.addColorStop(1, 'rgba(0,0,0,.85)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  if (P.t === 0) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(0, 0, w, h); }
+  if (P.t === (P.flashAt || 0)) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(0, 0, w, h); }
+}
+
+/* ---- photo faces from images/, unlocked as dread rises: [file number, minimum dread] ---- */
+const FACE_FILES = [[9, 4], [1, 4], [3, 5], [5, 6], [0, 6], [6, 7], [2, 8], [4, 10], [8, 11], [7, 12]];
+const FACE_IMGS = []; let seenFaces = new Set(), lastPhoto = null;
+function loadFaces() {
+  if (FACE_IMGS.length) return;
+  FACE_FILES.forEach(([n, min]) => { const o = { img: new Image(), min, ok: false };
+    o.img.onload = () => { o.ok = true; if (o.img.decode) o.img.decode().catch(() => {}); };
+    o.img.src = 'images/face-' + n + '.webp'; FACE_IMGS.push(o); });
+}
+function pickPhoto() {
+  const pool = FACE_IMGS.filter(o => o.ok && o.min <= dread); if (!pool.length) return null;
+  let fresh = pool.filter(o => !seenFaces.has(o) && o !== lastPhoto);
+  if (!fresh.length) { seenFaces = new Set(); fresh = pool.filter(o => o !== lastPhoto); }
+  const o = pick(fresh.length ? fresh : pool); seenFaces.add(o); lastPhoto = o; return o;
+}
+function drawPhoto(ctx, w, h, P) {
+  const im = P.o.img, calm = P.t < 2;                                   // two dim, distant frames, then it lunges
+  const z = (calm ? .78 : Math.min(1.18, .98 + (P.t - 2) * .03)) * P.zoom;
+  const sc = h / im.naturalHeight * z;                                   // fit the whole face to the screen height
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(w / 2 + P.dx + R(-6, 6), h / 2 + R(-6, 6)); ctx.rotate(P.tilt); ctx.scale(sc * (P.mirror ? -1 : 1), sc);
+  ctx.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2); ctx.restore();
+  if (calm) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, w, h); }
+  post(ctx, w, h, P);
 }
 
 let faceTimer = null, nextFace = null;
-function prepFace() { if (nextFace || !started) return; nextFace = buildFace(innerWidth, innerHeight); }
+function prepFace() { if (nextFace || !started || FACE_IMGS.some(o => o.ok)) return; nextFace = buildFace(innerWidth, innerHeight); }
 function jump(power = 1, dur = R(450, 900)) {
-  const cv = $('#fx'), ctx = cv.getContext('2d'), w = cv.width = innerWidth, h = cv.height = innerHeight;
-  const P = nextFace || buildFace(w, h); nextFace = null; P.cx = w / 2 + R(-.08, .08) * w; P.cy = h / 2 + R(-.02, .06) * h; P.s = Math.min(w, h) * R(.6, .85);
-  const draw = () => { drawFace(ctx, w, h, P); P.t++; };
+  const cv = $('#fx'), ctx = cv.getContext('2d'), w = cv.width = innerWidth, h = cv.height = innerHeight, o = pickPhoto();
+  let P;
+  if (o) P = { photo: true, o, t: dur < 300 ? 2 : 0, flashAt: 2, red: dread > 9 && Math.random() < .5, tilt: R(-.04, .04), mirror: Math.random() < .5, dx: R(-.03, .03) * w, zoom: R(1, 1.08) };
+  else { P = nextFace || buildFace(w, h); nextFace = null; P.cx = w / 2 + R(-.08, .08) * w; P.cy = h / 2 + R(-.02, .06) * h; P.s = Math.min(w, h) * R(.6, .85); }   // fallback if images/ is missing
+  const draw = () => { (P.photo ? drawPhoto : drawFace)(ctx, w, h, P); P.t++; };
   clearInterval(faceTimer); cv.className = 'on'; draw(); faceTimer = setInterval(draw, 60);
   A.sting(power); document.body.classList.add('shake');
   setTimeout(() => { cv.className = ''; clearInterval(faceTimer); document.body.classList.remove('shake'); setTimeout(prepFace, 1500); }, dur);
@@ -735,7 +766,7 @@ $('#snd').onclick = () => { A.init(); A.setOn(!soundOn); setSoundUI(); };
 function enter(withSound) {
   $('#overlay').style.display = 'none'; started = true;
   if (withSound) { A.init(); A.setOn(true); }
-  setSoundUI(); light(); render(); schedule(); setTimeout(prepFace, 1200);
+  setSoundUI(); light(); render(); schedule(); loadFaces(); setTimeout(prepFace, 2500);
   history.replaceState({ r: 0 }, '', '#room0');
 }
 $('#enterSound').onclick = () => enter(true);

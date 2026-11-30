@@ -17,16 +17,18 @@ Nothing more than that, no design spec. Everything here is what it came up with,
 - A flashlight follows your cursor, and the darkness closes in over time.
 - A ghost cursor that mirrors, stalks, or even clicks doors for you.
 - A fake security-camera feed. It's drawn on the page. The site never asks for or uses your real camera.
-- Faces are generated procedurally each time, so no two scares look quite alike.
+- Jump scares use the images in `images/`. They're unlocked as dread rises, so the milder faces show up first and the monsters only appear deep in. If the images can't load, it falls back to faces drawn from code.
 - Ambient sound (drone, wind, heartbeat, creaks) with an on/off toggle in the top right. All audio is synthesized in the browser with the Web Audio API.
 - There's an ending, if you can get there.
 
 ## Running it
 
-It's a single `index.html` with no dependencies, no build step, no images and no audio files. Open it in a browser, either from the Pages link above or by cloning the repo and double-clicking the file.
+It's one `index.html` plus the `images/` folder, with no dependencies, no build step and no audio files (the sound is synthesized). Open it in a browser, either from the Pages link above or by cloning the repo and double-clicking `index.html`. Keep the `images/` folder next to it.
 
 Browsers block audio until you interact with the page, so sound starts when you click **Enter**.
 
 ## Notes
 
-This is a toy and an experiment, not a polished product. Expect rough edges, and expect the faces to look painted rather than photographic, because they're drawn from code on a canvas.
+This is a toy and an experiment, not a polished product. Expect rough edges.
+
+The site was originally all code (the first faces were drawn on a canvas); the `images/` folder was added afterwards. Full-size originals are git-ignored and the site uses the optimized `.webp` copies.
