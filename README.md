@@ -21,7 +21,7 @@ If you want to add to this and see how crazy it can get, please throw your best,
 - A ghost cursor that mirrors, stalks, or even clicks doors for you.
 - A fake security-camera feed. It's drawn on the page. The site never asks for or uses your real camera.
 - Jump scares use the images in `images/`. They're unlocked as dread rises, so the milder faces show up first and the monsters only appear deep in. If the images can't load, it falls back to faces drawn from code.
-- Ambient sound (drone, wind, heartbeat, creaks) with an on/off toggle in the top right. All audio is synthesized in the browser with the Web Audio API.
+- Ambient sound (drone, wind, heartbeat, creaks) with an on/off toggle in the top right. All audio is synthesized in the browser with the Web Audio API, including the screams that go with each face (a high shriek, a wail, or a monster growl).
 - There's an ending, if you can get there.
 
 ## Running it
