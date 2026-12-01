@@ -10,6 +10,9 @@ Nothing more than that, no design spec. Everything here is what it came up with,
 
 > **Content warning:** sudden loud noises, flashing and flickering images, and frightening faces. Not for anyone sensitive to those. Best in the dark with headphones, and only if you enjoy being startled.
 
+## Feel free to contribute
+If you want to add to this and see how crazy it can get, please throw your best, weirdest ideas at it 🙃
+
 ## What it does
 
 - Click through procedurally generated rooms. Each door raises a hidden dread level, and the text, door labels and lighting get more hostile as it climbs.
